@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">BIEK XI</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="cd_hud_banner">Karachi Board Class XI Study Portal Banner</string>
+    <string name="cd_jarvis_avatar">JARVIS AI Study Assistant Core</string>
+    <string name="cd_friday_avatar">FRIDAY AI Revision Strategist Core</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_clear_chat">Clear conversation</string>
+    <string name="cd_save_note">Save as revision note</string>
+    <string name="cd_delete_item">Delete item</string>
+    <string name="cd_settings">Exam group and settings</string>
+    <string name="cd_add_goal">Add study goal</string>
+    <string name="cd_add_reminder">Add quiz reminder</string>
+    <string name="cd_theme_toggle">Toggle light or dark theme</string>
+    <string name="cd_exam_date">Edit 2027 exam target date</string>
+    <string name="cd_add_custom_chapter">Add custom chapter or topic</string>
+    <string name="cd_ask_kitab">Open Ask Kitab AI assistant</string>
+    <string name="error_generic_network">Connection issue. Please check your internet and try again.</string>
+</resources>

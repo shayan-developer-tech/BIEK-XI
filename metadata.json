@@ -1,0 +1,6 @@
+{
+  "name": "BIEK XI",
+  "description": "Class XI Karachi Board (BIEK Sindh Pattern) 2027 study companion with syllabus tracker, past papers, MCQs, study notes, and JARVIS & FRIDAY AI assistants.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

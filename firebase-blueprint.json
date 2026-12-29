@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile and exam countdown preferences for Class XI Karachi Board (BIEK).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Student display name." },
+        "examGroup": { "type": "string", "enum": ["PRE_ENGINEERING", "PRE_MEDICAL", "COMPUTER_SCIENCE", "COMMERCE", "HUMANITIES"], "description": "BIEK Class XI academic group." },
+        "examTargetDateMillis": { "type": "integer", "description": "Epoch milliseconds for target 2027 exam start date." },
+        "dailyTargetMinutes": { "type": "integer", "description": "Daily revision time goal in minutes." },
+        "studyStreak": { "type": "integer", "description": "Consecutive active study days." },
+        "lastActiveDay": { "type": "string", "description": "ISO date of last study activity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create/update." }
+      },
+      "required": ["userId", "displayName", "examGroup", "examTargetDateMillis", "dailyTargetMinutes", "studyStreak", "createdAt", "updatedAt"]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Per-chapter STBB Class XI completion status, percentage, and personal notes.",
+      "type": "object",
+      "properties": {
+        "chapterId": { "type": "string", "description": "Canonical chapter identifier." },
+        "subjectId": { "type": "string", "description": "Subject identifier (e.g., physics, chemistry)." },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "REVISED", "MASTERED"], "description": "Mastery status." },
+        "progressPercent": { "type": "integer", "description": "Progress percentage from 0 to 100." },
+        "notes": { "type": "string", "description": "Student notes for this chapter." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create/update." }
+      },
+      "required": ["chapterId", "subjectId", "status", "progressPercent", "notes", "createdAt", "updatedAt"]
+    },
+    "StudyGoal": {
+      "title": "StudyGoal",
+      "description": "Daily revision goal item inside the dynamic study planner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Short actionable revision goal." },
+        "subjectId": { "type": "string", "description": "Subject identifier." },
+        "chapterTitle": { "type": "string", "description": "Optional STBB chapter title." },
+        "targetMinutes": { "type": "integer", "description": "Planned duration in minutes." },
+        "priority": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH"], "description": "Priority level." },
+        "completed": { "type": "boolean", "description": "Completion flag." },
+        "targetDate": { "type": "string", "description": "Target ISO date (YYYY-MM-DD)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create/update." }
+      },
+      "required": ["title", "subjectId", "targetMinutes", "priority", "completed", "targetDate", "createdAt", "updatedAt"]
+    },
+    "QuizReminder": {
+      "title": "QuizReminder",
+      "description": "Scheduled daily or one-time practice quiz notification reminder.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Reminder title." },
+        "subjectId": { "type": "string", "description": "Subject identifier." },
+        "hour": { "type": "integer", "description": "Hour of day (0-23)." },
+        "minute": { "type": "integer", "description": "Minute of hour (0-59)." },
+        "enabled": { "type": "boolean", "description": "Whether reminder notification is active." },
+        "repeatDaily": { "type": "boolean", "description": "Whether reminder repeats daily." },
+        "requestCode": { "type": "integer", "description": "Android PendingIntent request code." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create/update." }
+      },
+      "required": ["title", "subjectId", "hour", "minute", "enabled", "repeatDaily", "requestCode", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Completed BIEK Section-A MCQ practice quiz record.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string", "description": "Subject identifier." },
+        "chapterTitle": { "type": "string", "description": "Chapter tested." },
+        "difficulty": { "type": "string", "description": "Difficulty tier." },
+        "score": { "type": "integer", "description": "Number of correct answers." },
+        "totalQuestions": { "type": "integer", "description": "Total number of questions." },
+        "assistantUsed": { "type": "string", "enum": ["JARVIS", "FRIDAY", "KITAB"], "description": "AI persona that authored the quiz." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." }
+      },
+      "required": ["subjectId", "chapterTitle", "difficulty", "score", "totalQuestions", "assistantUsed", "createdAt"]
+    },
+    "ChatMessageRecord": {
+      "title": "ChatMessageRecord",
+      "description": "Persistent AI tutor conversation turn for JARVIS, FRIDAY, or KITAB AI.",
+      "type": "object",
+      "properties": {
+        "persona": { "type": "string", "enum": ["JARVIS", "FRIDAY", "KITAB"], "description": "Assistant personality." },
+        "role": { "type": "string", "enum": ["USER", "MODEL"], "description": "Sender role." },
+        "text": { "type": "string", "description": "Message body." },
+        "subjectId": { "type": "string", "description": "Optional context subject ID." },
+        "chapterTitle": { "type": "string", "description": "Optional context chapter title." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." }
+      },
+      "required": ["persona", "role", "text", "createdAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Saved revision note or AI-generated explanation snippet.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Note heading." },
+        "content": { "type": "string", "description": "Note body." },
+        "subjectId": { "type": "string", "description": "Subject identifier." },
+        "sourcePersona": { "type": "string", "description": "Optional source assistant name." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create/update." }
+      },
+      "required": ["title", "content", "subjectId", "createdAt", "updatedAt"]
+    },
+    "CustomChapter": {
+      "title": "CustomChapter",
+      "description": "Student-added custom chapter, topic, or quick checklist item inside a subject.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string", "description": "Subject identifier." },
+        "title": { "type": "string", "description": "Custom chapter or topic title." },
+        "completed": { "type": "boolean", "description": "Completion checkbox flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set with FieldValue.serverTimestamp() on create/update." }
+      },
+      "required": ["subjectId", "title", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated student profile and exam target settings."
+    },
+    "/users/{userId}/chapterProgress/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "Owner-isolated STBB Class XI chapter mastery progress."
+    },
+    "/users/{userId}/studyGoals/{goalId}": {
+      "schema": { "$ref": "#/entities/StudyGoal" },
+      "description": "Owner-isolated daily revision goals."
+    },
+    "/users/{userId}/quizReminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/QuizReminder" },
+      "description": "Owner-isolated practice quiz notification reminders."
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Owner-isolated quiz attempt scores."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessageRecord" },
+      "description": "Owner-isolated JARVIS & FRIDAY conversation turns."
+    },
+    "/users/{userId}/studyNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Owner-isolated saved study notes."
+    },
+    "/users/{userId}/customChapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/CustomChapter" },
+      "description": "Owner-isolated custom chapters and topics."
+    }
+  }
+}
