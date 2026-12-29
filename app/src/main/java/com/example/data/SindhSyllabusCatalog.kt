@@ -407,24 +407,95 @@ object SindhSyllabusCatalog {
         SyllabusChapter("edu_04", "education", 4, "Learning & Motivation", "Laws of learning, readiness, trial & error, motivation", "Section C Core"),
         SyllabusChapter("edu_05", "education", 5, "Curriculum & Society", "Elements of curriculum, school-community partnership", "Standard"),
 
-        // --- ENGLISH (5 STBB Class XI — matching screenshot count 5!) ---
-        SyllabusChapter("eng_01", "english", 1, "Prose: Democratic Citizenship & Quaid's Vision", "Comprehension, central idea, vocabulary, historical context", "High Yield"),
-        SyllabusChapter("eng_02", "english", 2, "Prose: Once More to the Lake & The Necklace", "Character analysis, literary devices, themes", "Section C Core"),
-        SyllabusChapter("eng_03", "english", 3, "Poetry: STBB Anthology (Selected Poems)", "Stanza paraphrasing, central idea, figures of speech", "High Yield"),
-        SyllabusChapter("eng_04", "english", 4, "Play: A Visit to a Small Planet", "Plot, Kreton character sketch, satire & dialogues", "Section C Core"),
-        SyllabusChapter("eng_05", "english", 5, "Grammar, Composition & Precis Writing", "Direct/indirect, active/passive, letters, essays, precis", "High Yield"),
+        // --- ENGLISH (26 Units — Full STBB Class XI New Textbook & BIEK Composition Syllabus) ---
+        // Section A: Prose (10 Units)
+        SyllabusChapter("eng_01", "english", 1, "Prose 1: Democratic Citizenship", "Quaid-e-Azam's vision, tolerance, rule of law, civic freedom, vocabulary", "High Yield"),
+        SyllabusChapter("eng_02", "english", 2, "Prose 2: Preservation of Nature", "Environmental protection, ecosystems, human responsibility, comprehension", "Standard"),
+        SyllabusChapter("eng_03", "english", 3, "Prose 3: Managing Change", "Adapting to transitions, resilience, growth mindset, short-answer Qs", "Standard"),
+        SyllabusChapter("eng_04", "english", 4, "Prose 4: Technology Smart and Tech-Savvy", "Digital literacy, online safety, responsible tech use, central themes", "High Yield"),
+        SyllabusChapter("eng_05", "english", 5, "Prose 5: Civic Sense and Civic Activities", "Public cleanliness, traffic discipline, community service, moral duties", "High Yield"),
+        SyllabusChapter("eng_06", "english", 6, "Prose 6: Respecting Self and Others", "Self-esteem, empathy, interpersonal ethics, dialogue & character traits", "Standard"),
+        SyllabusChapter("eng_07", "english", 7, "Prose 7: Self-Grooming", "Personal development, manners, time management, communication skills", "Standard"),
+        SyllabusChapter("eng_08", "english", 8, "Prose 8: Places of Historical & Cultural Importance", "Heritage sites, Mohenjo-daro, cultural pride, descriptive questions", "High Yield"),
+        SyllabusChapter("eng_09", "english", 9, "Prose 9: Choosing Career", "Aptitude, interests, career planning, guidance & decision-making", "High Yield"),
+        SyllabusChapter("eng_10", "english", 10, "Prose 10: Practicing Positive Work Ethics", "Punctuality, integrity, teamwork, workplace accountability", "Standard"),
+        // Section B: Poetry (7 Prescribed Poems)
+        SyllabusChapter("eng_11", "english", 11, "Poem 1: The Character of a Happy Life", "Sir Henry Wotton — self-contentment, honesty, central idea, stanza Qs", "High Yield"),
+        SyllabusChapter("eng_12", "english", 12, "Poem 2: Don't Quit", "Edgar Guest / Anonymous — perseverance, optimism, poetic devices", "High Yield"),
+        SyllabusChapter("eng_13", "english", 13, "Poem 3: Ozymandias", "Percy Bysshe Shelley — irony, transience of power, sonnet imagery", "High Yield"),
+        SyllabusChapter("eng_14", "english", 14, "Poem 4: Good Timber", "Douglas Malloch — metaphor of trees, strength through struggle", "High Yield"),
+        SyllabusChapter("eng_15", "english", 15, "Poem 5: Lucy Gray", "William Wordsworth — ballad form, innocence, tragedy & nature", "Section C Core"),
+        SyllabusChapter("eng_16", "english", 16, "Poem 6: The Abbot of Canterbury", "Traditional ballad — wit, shepherd's riddles, humor & summary", "High Yield"),
+        SyllabusChapter("eng_17", "english", 17, "Poem 7: Surr Khahori", "Shah Abdul Latif Bhittai — spiritual quest, devotion, Sindh mystic poetry", "Section C Core"),
+        // Section C: Play (1 Full Drama)
+        SyllabusChapter("eng_18", "english", 18, "Play: A Visit to a Small Planet", "Gore Vidal — Act I–III plot, Kreton character sketch, satire & dialogues", "Section C Core"),
+        // Grammar & Composition (8 Board Exam Units)
+        SyllabusChapter("eng_19", "english", 19, "Grammar: Tenses, Articles & Prepositions", "Correct verb forms, modal verbs, prepositional phrases, MCQs", "High Yield"),
+        SyllabusChapter("eng_20", "english", 20, "Grammar: Direct & Indirect Narration", "Statements, questions, commands, exclamations, tense backshift", "High Yield"),
+        SyllabusChapter("eng_21", "english", 21, "Grammar: Active & Passive Voice", "Voice transformation rules across tenses & imperatives", "High Yield"),
+        SyllabusChapter("eng_22", "english", 22, "Grammar: Punctuation, Synonyms & Idioms", "Pair of words, homophones, phrasal verbs, error correction", "Standard"),
+        SyllabusChapter("eng_23", "english", 23, "Writing: Essay Writing (250–300 Words)", "Thesis, 3 body paragraphs, conclusion, social & educational topics", "Section C Core"),
+        SyllabusChapter("eng_24", "english", 24, "Writing: Formal Letters & Applications", "Letter to editor, principal applications, CV/cover letter format", "Section C Core"),
+        SyllabusChapter("eng_25", "english", 25, "Writing: Precis / Summary & Comprehension", "Unseen passage Qs, 1/3rd summary writing, apt title selection", "High Yield"),
+        SyllabusChapter("eng_26", "english", 26, "Writing: Email, Report, Dialogue & Story", "Formal email layout, college event report, moral story completion", "High Yield"),
 
-        // --- URDU (4 STBB Class XI — matching screenshot count 4!) ---
-        SyllabusChapter("urd_01", "urdu", 1, "Hissa Nasr: Selected Sabaq & Summaries", "Khulasa, author intro, reference-to-context", "Section C Core"),
-        SyllabusChapter("urd_02", "urdu", 2, "Hissa Nazm: Selected Nazmain", "Tashreeh, markazi khayal, poet intro", "High Yield"),
-        SyllabusChapter("urd_03", "urdu", 3, "Hissa Ghazal: Selected Ghazliyat", "Couplet tashreeh, poetic devices, qafia/radif", "High Yield"),
-        SyllabusChapter("urd_04", "urdu", 4, "Grammar, Mazmoon & Darkhwast", "Essays, applications, idioms, pair of words", "Section C Core"),
+        // --- URDU (25 Units — Full STBB Gulzar-e-Urdu Class XI Syllabus) ---
+        // Hissa-e-Nasr (10 Prose Units)
+        SyllabusChapter("urd_01", "urdu", 1, "Nasr: Qaumi Ittehad (Sir Syed Ahmed Khan)", "Essay summary (khulasa), author intro, reference-to-context", "Section C Core"),
+        SyllabusChapter("urd_02", "urdu", 2, "Nasr: Zuban-e-Goya (Altaf Hussain Hali)", "Literary prose, sayaq-o-sabaq, tashreeh & short Qs", "High Yield"),
+        SyllabusChapter("urd_03", "urdu", 3, "Nasr: Faqa Mein Roza (Khawaja Hasan Nizami)", "1857 Delhi historical sketch, khulasa, emotional imagery", "High Yield"),
+        SyllabusChapter("urd_04", "urdu", 4, "Nasr: Educational & Scientific Essays", "Dr. Abul Lais Siddiqui / Dr. Ilyas Ishqi — main ideas & MCQs", "Standard"),
+        SyllabusChapter("urd_05", "urdu", 5, "Nasr: Afsana — Zewar ka Dubba (Premchand)", "Short story plot, character analysis, social theme & khulasa", "Section C Core"),
+        SyllabusChapter("urd_06", "urdu", 6, "Nasr: Afsana — Baba Noor (Ahmed Nadeem Qasmi)", "Rural characterization, human compassion, khulasa & Qs", "High Yield"),
+        SyllabusChapter("urd_07", "urdu", 7, "Nasr: Drama Excerpt (Agha Hashar / Imtiaz Ali Taj)", "Dialogue analysis, dramatic conflict, author style", "Standard"),
+        SyllabusChapter("urd_08", "urdu", 8, "Nasr: Safarnama (Mustansar Hussain Tarar / Q.A. Abbasi)", "Travelogue descriptions, narrative style, vocabulary", "Standard"),
+        SyllabusChapter("urd_09", "urdu", 9, "Nasr: Nasri Mizah — Majboriyan (Shafiq-ur-Rehman)", "Humorous essay, satire, wit, khulasa & tashreeh", "High Yield"),
+        SyllabusChapter("urd_10", "urdu", 10, "Nasr: Maktubat (Mirza Ghalib & Allama Iqbal)", "Epistolary prose, letter style, historical context & idioms", "High Yield"),
+        // Hissa-e-Nazm (7 Poetry Units)
+        SyllabusChapter("urd_11", "urdu", 11, "Nazm: Hamd", "Praise of Almighty Allah, markazi khayal, band tashreeh", "High Yield"),
+        SyllabusChapter("urd_12", "urdu", 12, "Nazm: Naat", "Praise of Prophet Muhammad (PBUH), devotion, poet intro", "High Yield"),
+        SyllabusChapter("urd_13", "urdu", 13, "Nazm: Nazeer Akbarabadi (Aadmi Nama & Selections)", "Social realism, stanza tashreeh, moral message", "High Yield"),
+        SyllabusChapter("urd_14", "urdu", 14, "Nazm: Altaf Hussain Hali & Allama Iqbal", "National & philosophical poems, markazi khayal, tashreeh", "Section C Core"),
+        SyllabusChapter("urd_15", "urdu", 15, "Nazm: Mir Hasan & Mir Anees (Classical Verse)", "Masnavi/Marsiya excerpts, imagery, figures of speech", "Standard"),
+        SyllabusChapter("urd_16", "urdu", 16, "Nazm: Rubaiyat, Qitaat & Humorous Verse (Anwar Masood)", "Quatrains, poetic wit, rhyme & social satire", "High Yield"),
+        SyllabusChapter("urd_17", "urdu", 17, "Nazm: Azad Nazm (Parveen Shakir & Iftikhar Arif)", "Modern free verse themes, symbolism & explanation", "High Yield"),
+        // Hissa-e-Ghazal (4 Ghazal Units)
+        SyllabusChapter("urd_18", "urdu", 18, "Ghazal: Khawaja Mir Dard & Mir Taqi Mir", "Classical mystical couplets, qafia, radif, ashaar tashreeh", "High Yield"),
+        SyllabusChapter("urd_19", "urdu", 19, "Ghazal: Khawaja Haider Ali Aatish & Mirza Ghalib", "Metaphors, philosophical depth, couplet explanation", "Section C Core"),
+        SyllabusChapter("urd_20", "urdu", 20, "Ghazal: Daagh Dehlvi & Hasrat Mohani", "Idiomatic diction, lyricism, romantic & political shades", "High Yield"),
+        SyllabusChapter("urd_21", "urdu", 21, "Ghazal: Munir Niazi, Ahmed Faraz & Qabil Ajmeri", "Modern ghazal sensibility, imagery & board tashreeh", "High Yield"),
+        // Qawaid-o-Insha (4 Grammar & Composition Units)
+        SyllabusChapter("urd_22", "urdu", 22, "Qawaid: Muhawraat, Zarb-ul-Misl & Wahid/Jama", "Idioms, proverbs, synonyms, antonyms, MCQs", "High Yield"),
+        SyllabusChapter("urd_23", "urdu", 23, "Insha: Sayaq-o-Sabaq, Khulasa & Tashreeh", "Board formatting rules, author/poet intro & presentation", "Section C Core"),
+        SyllabusChapter("urd_24", "urdu", 24, "Insha: Mazmoon Nigari, Darkhwast & Khat", "Essays with couplets, formal applications & personal letters", "Section C Core"),
+        SyllabusChapter("urd_25", "urdu", 25, "Insha: Mukalma, Rudad, Kahani & Talkhees", "Dialogue writing, event report, story completion & precis", "High Yield"),
 
-        // --- ISLAMIAT (4 BIEK Class XI Compulsory — matching screenshot count 4!) ---
-        SyllabusChapter("isl_01", "islamiat", 1, "Quranic Verses & Translation", "Selected Surah Al-Baqarah / Al-Anfal / Al-Hujurat passages", "High Yield"),
-        SyllabusChapter("isl_02", "islamiat", 2, "Selected Ahadith-e-Nabawi", "Translation, explanation, practical application", "High Yield"),
-        SyllabusChapter("isl_03", "islamiat", 3, "Fundamental Beliefs (Aqaid)", "Tauheed, Risalat, Akhirat, Angels, Revealed Books", "Section C Core"),
-        SyllabusChapter("isl_04", "islamiat", 4, "Ibadaat, Seerat & Ethics", "Namaz, Roza, Zakat, Hajj, rights of humans, honesty", "Section C Core")
+        // --- ISLAMIAT (20 Units — Full STBB Class XI Compulsory Revised Syllabus) ---
+        // Chapter 1: Al-Quran Al-Kareem (5 Units)
+        SyllabusChapter("isl_01", "islamiat", 1, "Quran: Introduction, Meaning & Wahy", "Significance of Holy Quran, forms & history of Revelation (Wahy)", "High Yield"),
+        SyllabusChapter("isl_02", "islamiat", 2, "Quran: Compilation & Preservation", "Preservation in Prophetic era & compilation under Caliphs", "Section C Core"),
+        SyllabusChapter("isl_03", "islamiat", 3, "Quran: Surah Al-Baqarah (Verses 1–20)", "Translation, tafseer & traits of Muttaqeen / Munafiqeen", "High Yield"),
+        SyllabusChapter("isl_04", "islamiat", 4, "Quran: Surah Al-Baqarah (Verses 21–39)", "Worship call, challenge of Quran, story of Hazrat Adam (AS)", "High Yield"),
+        SyllabusChapter("isl_05", "islamiat", 5, "Quran: Surah Al-Anfal (Selected Verses)", "Translation, obedience to Allah/Prophet, steadfastness & ethics", "Section C Core"),
+        // Chapter 2: Al-Hadith Al-Nabawi (5 Units)
+        SyllabusChapter("isl_06", "islamiat", 6, "Hadith: Introduction, Sunnah & Hujjiyat", "Definitions, legal authority of Hadith & relationship with Quran", "High Yield"),
+        SyllabusChapter("isl_07", "islamiat", 7, "Hadith: Nabawi vs Qudsi & Preservation", "Types of Hadith, early writing & authentication (Asma-ur-Rijal)", "High Yield"),
+        SyllabusChapter("isl_08", "islamiat", 8, "Hadith: Sahifah-e-Sadiqah & Kutub-e-Sittah", "Major Hadith compilers (Bukhari, Muslim, Abu Dawood, etc.)", "Standard"),
+        SyllabusChapter("isl_09", "islamiat", 9, "Hadith: Selected Ahadith 1–10", "Arabic text, translation, explanation & practical lessons", "Section C Core"),
+        SyllabusChapter("isl_10", "islamiat", 10, "Hadith: Selected Ahadith 11–20", "Arabic text, translation, ethics, rights & social teachings", "Section C Core"),
+        // Chapter 3: Fundamental Beliefs — Bunyaadi Aqaid (4 Units)
+        SyllabusChapter("isl_11", "islamiat", 11, "Aqaid: Tauheed & Impact on Human Life", "Oneness of Allah, shirk avoidance, courage & humility", "Section C Core"),
+        SyllabusChapter("isl_12", "islamiat", 12, "Aqaid: Risalat & Khatm-e-Nabuwwat", "Prophethood necessity, traits of Prophets & finality", "High Yield"),
+        SyllabusChapter("isl_13", "islamiat", 13, "Aqaid: Angels (Malaikah) & Revealed Books", "Roles of angels & original Divine Scriptures", "Standard"),
+        SyllabusChapter("isl_14", "islamiat", 14, "Aqaid: Hereafter (Akhirah) & Accountability", "Life after death, moral responsibility & justice", "High Yield"),
+        // Chapter 4: Acts of Worship — Ibadaat (2 Units)
+        SyllabusChapter("isl_15", "islamiat", 15, "Ibadaat: Salah (Prayer) & Sawm (Fasting)", "Spiritual, moral & collective wisdom of Namaz and Roza", "High Yield"),
+        SyllabusChapter("isl_16", "islamiat", 16, "Ibadaat: Zakat (Charity) & Hajj (Pilgrimage)", "Economic justice of Zakat & unity/rites of Hajj", "Section C Core"),
+        // Chapter 5: Seerat-un-Nabi (PBUH), Ethics & Personalities (4 Units)
+        SyllabusChapter("isl_17", "islamiat", 17, "Seerat: Makkan Era, Migration & Madinah State", "Patience, Da'wah, Hijrah & foundation of Islamic society", "High Yield"),
+        SyllabusChapter("isl_18", "islamiat", 18, "Seerat: Charter of Madinah & Brotherhood", "Muwakhat-e-Madinah, pluralistic governance & human rights", "Section C Core"),
+        SyllabusChapter("isl_19", "islamiat", 19, "Ethics: Akhlaq-e-Hasana & Social Rights", "Sabr, forgiveness, honesty, rights of parents/neighbors/women", "High Yield"),
+        SyllabusChapter("isl_20", "islamiat", 20, "Personalities: Four Imams & Imam Jafar Sadiq", "Contributions to Islamic jurisprudence (Fiqh) & scholarship", "Standard")
     )
 
     fun subjectsForGroup(group: ExamGroup): List<SubjectInfo> =
