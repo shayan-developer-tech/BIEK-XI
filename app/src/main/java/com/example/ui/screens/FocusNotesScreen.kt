@@ -61,7 +61,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.SindhSyllabusCatalog
 import com.example.model.DataUiState
-import com.example.model.ExamGroup
 import com.example.model.StudyNote
 import com.example.ui.BiekViewModel
 import com.example.ui.components.HudBadge
@@ -111,7 +110,8 @@ private fun FocusTimerContent(
     viewModel: BiekViewModel,
     modifier: Modifier = Modifier
 ) {
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val group by viewModel.selectedGroup.collectAsStateWithLifecycle()
     val presetMinutes by viewModel.focusPresetMinutes.collectAsStateWithLifecycle()
     val secondsLeft by viewModel.focusSecondsLeft.collectAsStateWithLifecycle()
     val running by viewModel.focusRunning.collectAsStateWithLifecycle()
@@ -119,8 +119,7 @@ private fun FocusTimerContent(
     val sessionsToday by viewModel.focusSessionsToday.collectAsStateWithLifecycle()
     val minutesToday by viewModel.focusMinutesToday.collectAsStateWithLifecycle()
 
-    val group = (profileState as? DataUiState.Success)?.data?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-    val subjects = remember(group) { SindhSyllabusCatalog.subjectsForGroup(group) }
+    val subjects = remember(selectedClass, group) { SindhSyllabusCatalog.subjectsFor(selectedClass, group) }
     val activeSubject = remember(focusSubjectId) { SindhSyllabusCatalog.subjectById(focusSubjectId) }
 
     val totalSeconds = (presetMinutes * 60).coerceAtLeast(1)
@@ -286,9 +285,9 @@ private fun NotesVaultContent(
     modifier: Modifier = Modifier
 ) {
     val notesState by viewModel.studyNotesState.collectAsStateWithLifecycle()
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
-    val group = (profileState as? DataUiState.Success)?.data?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-    val subjects = remember(group) { SindhSyllabusCatalog.subjectsForGroup(group) }
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val group by viewModel.selectedGroup.collectAsStateWithLifecycle()
+    val subjects = remember(selectedClass, group) { SindhSyllabusCatalog.subjectsFor(selectedClass, group) }
     val allNotes = (notesState as? DataUiState.Success)?.data ?: emptyList()
 
     var query by remember { mutableStateOf("") }

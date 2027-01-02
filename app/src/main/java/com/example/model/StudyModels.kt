@@ -8,16 +8,51 @@ import com.google.firebase.firestore.ServerTimestamp
 import java.util.Calendar
 import java.util.TimeZone
 
-enum class ExamGroup(val label: String, val shortLabel: String) {
-    PRE_ENGINEERING("Pre-Engineering", "Pre-Engineering"),
-    PRE_MEDICAL("Pre-Medical", "Pre-Medical"),
-    COMPUTER_SCIENCE("Science General (CS)", "Science General (CS)"),
-    COMMERCE("Commerce", "Commerce"),
-    HUMANITIES("Humanities", "Humanities");
+enum class AcademicClass(
+    val number: Int,
+    val label: String,
+    val partLabel: String,
+    val boardName: String
+) {
+    CLASS_9(9, "Class 9", "SSC-I", "BSEK Karachi"),
+    CLASS_10(10, "Class 10", "SSC-II", "BSEK Karachi"),
+    CLASS_11(11, "Class 11", "HSC-I", "BIEK Karachi"),
+    CLASS_12(12, "Class 12", "HSC-II", "BIEK Karachi");
+
+    val fullTitle: String get() = "$boardName $label ($partLabel)"
+
+    companion object {
+        fun fromNumber(num: Int): AcademicClass =
+            entries.firstOrNull { it.number == num } ?: CLASS_11
+        fun fromRaw(raw: String?): AcademicClass =
+            entries.firstOrNull { it.name == raw } ?: CLASS_11
+    }
+}
+
+enum class ExamGroup(
+    val label: String,
+    val shortLabel: String,
+    val classes: Set<AcademicClass>,
+    val isHscGroup: Boolean
+) {
+    // SSC Groups (Class 9 & 10 — BSEK Karachi)
+    SCIENCE_BIO("Science (Bio)", "Sci-Bio", setOf(AcademicClass.CLASS_9, AcademicClass.CLASS_10), false),
+    SCIENCE_CS("Science (CS)", "Sci-CS", setOf(AcademicClass.CLASS_9, AcademicClass.CLASS_10), false),
+    GENERAL_ARTS("General / Arts", "General", setOf(AcademicClass.CLASS_9, AcademicClass.CLASS_10), false),
+
+    // HSC Groups (Class 11 & 12 — BIEK Karachi)
+    PRE_ENGINEERING("Pre-Engineering", "Pre-Eng", setOf(AcademicClass.CLASS_11, AcademicClass.CLASS_12), true),
+    PRE_MEDICAL("Pre-Medical", "Pre-Med", setOf(AcademicClass.CLASS_11, AcademicClass.CLASS_12), true),
+    COMPUTER_SCIENCE("Science General (CS)", "CS", setOf(AcademicClass.CLASS_11, AcademicClass.CLASS_12), true),
+    COMMERCE("Commerce", "Commerce", setOf(AcademicClass.CLASS_11, AcademicClass.CLASS_12), true),
+    HUMANITIES("Humanities", "Humanities", setOf(AcademicClass.CLASS_11, AcademicClass.CLASS_12), true);
 
     companion object {
         fun fromRaw(raw: String?): ExamGroup =
             entries.firstOrNull { it.name == raw } ?: PRE_ENGINEERING
+
+        fun groupsForClass(academicClass: AcademicClass): List<ExamGroup> =
+            entries.filter { academicClass in it.classes }
     }
 }
 
@@ -101,7 +136,8 @@ data class SubjectInfo(
     val paperPattern: String,
     val sections: List<PaperSectionDetail> = emptyList(),
     val examTip: String = "",
-    val groups: Set<ExamGroup>
+    val groups: Set<ExamGroup>,
+    val academicClass: AcademicClass = AcademicClass.CLASS_11
 )
 
 data class SyllabusChapter(
@@ -110,8 +146,16 @@ data class SyllabusChapter(
     val number: Int,
     val title: String,
     val keyTopics: String,
-    val weightageTag: String
-)
+    val weightageTag: String,
+    val subtopics: List<String> = emptyList()
+) {
+    val allSubtopics: List<String>
+        get() = if (subtopics.isNotEmpty()) {
+            subtopics
+        } else {
+            keyTopics.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        }
+}
 
 // --- English Writing Studio Models ---
 enum class EnglishWritingType(

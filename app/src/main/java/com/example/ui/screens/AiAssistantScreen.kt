@@ -73,7 +73,6 @@ import com.example.model.AiPersona
 import com.example.model.ChatMessageRecord
 import com.example.model.ChatRole
 import com.example.model.DataUiState
-import com.example.model.ExamGroup
 import com.example.model.FridayToolType
 import com.example.ui.BiekViewModel
 import com.example.ui.components.ErrorBanner
@@ -89,7 +88,8 @@ fun AiAssistantScreen(
     viewModel: BiekViewModel,
     modifier: Modifier = Modifier
 ) {
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val group by viewModel.selectedGroup.collectAsStateWithLifecycle()
     val messagesState by viewModel.chatMessagesState.collectAsStateWithLifecycle()
     val notesState by viewModel.studyNotesState.collectAsStateWithLifecycle()
     val persona by viewModel.activePersona.collectAsStateWithLifecycle()
@@ -103,8 +103,7 @@ fun AiAssistantScreen(
     val isRunningFridayTool by viewModel.isRunningFridayTool.collectAsStateWithLifecycle()
     val fridayToolError by viewModel.fridayToolError.collectAsStateWithLifecycle()
 
-    val group = (profileState as? DataUiState.Success)?.data?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-    val subjects = remember(group) { SindhSyllabusCatalog.subjectsForGroup(group) }
+    val subjects = remember(selectedClass, group) { SindhSyllabusCatalog.subjectsFor(selectedClass, group) }
     val currentSubject = remember(subjectId) { SindhSyllabusCatalog.subjectById(subjectId) }
     val subjectChapters = remember(subjectId) { SindhSyllabusCatalog.chaptersForSubject(subjectId) }
     val allMessages = (messagesState as? DataUiState.Success)?.data ?: emptyList()
@@ -135,26 +134,26 @@ fun AiAssistantScreen(
         }
     }
 
-    val quickPrompts = remember(persona, currentSubject, chapterTitle) {
-        val chapterLabel = chapterTitle.ifBlank { "${currentSubject.name} XI" }
+    val quickPrompts = remember(persona, currentSubject, chapterTitle, selectedClass) {
+        val chapterLabel = chapterTitle.ifBlank { "${currentSubject.name} ${selectedClass.label}" }
         when (persona) {
             AiPersona.KITAB -> listOf(
-                "Explain $chapterLabel strictly per STBB Class 11 textbook",
+                "Explain $chapterLabel strictly per STBB ${selectedClass.label} textbook",
                 "Important Section B short questions from $chapterLabel",
-                "5 quick Section A MCQs with answers from ${currentSubject.name} XI",
-                "High-weightage guess topics for BIEK 2027 ${currentSubject.name}"
+                "5 quick Section A MCQs with answers from ${currentSubject.name} ${selectedClass.label}",
+                "High-weightage guess topics for ${selectedClass.boardName} 2027 ${currentSubject.name}"
             )
             AiPersona.JARVIS -> listOf(
-                "Give BIEK Section B & C past paper Qs from $chapterLabel",
+                "Give ${selectedClass.boardName} Section B & C past paper Qs from $chapterLabel",
                 "Explain the hardest topic in $chapterLabel with a simple analogy",
-                "List key formulas & SI units from STBB ${currentSubject.name} XI",
+                "List key formulas & SI units from STBB ${currentSubject.name} ${selectedClass.label}",
                 "How should I structure a full-marks Section C derivation?"
             )
             AiPersona.FRIDAY -> listOf(
                 "Quick formula revision sheet for $chapterLabel with SI units",
                 "Create structured exam-ready bullet notes for $chapterLabel",
-                "Top BIEK examiner traps & marking tips for ${currentSubject.name} XI",
-                "3-hour paper time-management plan for ${currentSubject.name} XI"
+                "Top ${selectedClass.boardName} examiner traps & marking tips for ${currentSubject.name}",
+                "3-hour paper time-management plan for ${currentSubject.name} ${selectedClass.label}"
             )
         }
     }
@@ -320,7 +319,7 @@ fun AiAssistantScreen(
                     ) {
                         Text(
                             text = when (persona) {
-                                AiPersona.KITAB -> "Ask Kitab (AI) — Ready for STBB Class 11"
+                                AiPersona.KITAB -> "Ask Kitab (AI) — Ready for STBB ${selectedClass.label}"
                                 AiPersona.JARVIS -> "Good day. JARVIS is online."
                                 AiPersona.FRIDAY -> "FRIDAY here — ready to lock those marks in!"
                             },
@@ -335,7 +334,7 @@ fun AiAssistantScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Exclusively calibrated for BIEK Karachi Class XI (2027). Ask chapter questions, derivations, Section A/B/C past-paper style problems, formulas, or exam tips.",
+                            text = "Calibrated for ${selectedClass.fullTitle} (2027). Ask chapter questions, derivations, Section A/B/C past-paper problems, formulas, or exam tips.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -419,7 +418,7 @@ fun AiAssistantScreen(
             OutlinedTextField(
                 value = draft,
                 onValueChange = { if (it.length <= 2000) draft = it },
-                placeholder = { Text("Ask ${persona.displayName} about ${currentSubject.name} XI...") },
+                placeholder = { Text("Ask ${persona.displayName} about ${currentSubject.name} ${selectedClass.label}...") },
                 maxLines = 4,
                 shape = RoundedCornerShape(22.dp),
                 colors = OutlinedTextFieldDefaults.colors(

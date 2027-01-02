@@ -27,8 +27,10 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
@@ -66,6 +68,7 @@ class BiekRepository(
             .map { snapshot ->
                 snapshot.toObject(UserProfile::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.GET, "users/$userId")
 
     suspend fun ensureUserProfile(
@@ -146,6 +149,7 @@ class BiekRepository(
             .map { snapshot ->
                 snapshot.toObjects(ChapterProgress::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.LIST, "users/$userId/chapterProgress")
 
     suspend fun saveChapterProgress(
@@ -238,6 +242,7 @@ class BiekRepository(
                 snapshot.toObjects(CustomChapter::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                     .sortedBy { it.createdAt ?: Timestamp(0, 0) }
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.LIST, "users/$userId/customChapters")
 
     suspend fun addCustomChapter(userId: String, subjectId: String, title: String): Result<Unit> {
@@ -312,6 +317,7 @@ class BiekRepository(
                             .thenByDescending { it.createdAt ?: Timestamp(0, 0) }
                     )
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.LIST, "users/$userId/studyGoals")
 
     suspend fun addStudyGoal(
@@ -397,6 +403,7 @@ class BiekRepository(
                 snapshot.toObjects(QuizReminder::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                     .sortedWith(compareBy<QuizReminder> { it.hour }.thenBy { it.minute })
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.LIST, "users/$userId/quizReminders")
 
     suspend fun addQuizReminder(
@@ -479,6 +486,7 @@ class BiekRepository(
                 snapshot.toObjects(QuizAttempt::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                     .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.LIST, "users/$userId/quizAttempts")
 
     suspend fun recordQuizAttempt(
@@ -524,6 +532,7 @@ class BiekRepository(
             .map { snapshot ->
                 snapshot.toObjects(ChatMessageRecord::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.LIST, "users/$userId/chatMessages")
 
     suspend fun saveChatMessage(
@@ -587,6 +596,7 @@ class BiekRepository(
                 snapshot.toObjects(StudyNote::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                     .sortedByDescending { it.createdAt ?: Timestamp(0, 0) }
             }
+            .flowOn(Dispatchers.Default)
             .logFirestoreErrors(userId, OperationType.LIST, "users/$userId/studyNotes")
 
     suspend fun saveStudyNote(

@@ -65,6 +65,7 @@ fun EnglishWritingScreen(
     viewModel: BiekViewModel,
     modifier: Modifier = Modifier
 ) {
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
     val feedback by viewModel.writingFeedback.collectAsStateWithLifecycle()
     val isEvaluating by viewModel.isEvaluatingWriting.collectAsStateWithLifecycle()
     val evalError by viewModel.writingError.collectAsStateWithLifecycle()
@@ -90,7 +91,7 @@ fun EnglishWritingScreen(
         item {
             SectionHeader(
                 title = "English Writing Studio",
-                subtitle = "BIEK Karachi Class 11 Section C · Formats, drafts & AI grading"
+                subtitle = "${selectedClass.boardName} Karachi ${selectedClass.label} Section C · Formats, drafts & AI grading"
             )
         }
 
@@ -147,7 +148,7 @@ fun EnglishWritingScreen(
         // Topic / Sample Prompts
         item {
             Text(
-                text = "Choose a BIEK Practice Prompt",
+                text = "Choose a ${selectedClass.boardName} Practice Prompt",
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -278,7 +279,7 @@ fun EnglishWritingScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Estimated BIEK Score",
+                                text = "Estimated ${selectedClass.boardName} Score",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -436,7 +437,9 @@ private fun ScoreBarRow(label: String, scoreOutOf10: Int) {
                 .height(6.dp)
                 .clip(RoundedCornerShape(4.dp)),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            gapSize = 0.dp,
+            drawStopIndicator = {}
         )
         Text(
             text = "$scoreOutOf10/10",

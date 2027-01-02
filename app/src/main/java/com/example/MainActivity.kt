@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +32,7 @@ import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -54,19 +54,25 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -75,6 +81,7 @@ import com.example.ai.BiekAiService
 import com.example.data.BiekRepository
 import com.example.firebase.configureAppCheck
 import com.example.firebase.signOut
+import com.example.model.AcademicClass
 import com.example.model.DataUiState
 import com.example.model.ExamDefaults
 import com.example.model.ExamGroup
@@ -94,35 +101,108 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val PREFS_NAME = "biek_portal_prefs"
 private const val KEY_DARK_THEME = "dark_theme_enabled"
+private const val KEY_SELECTED_CLASS = "selected_academic_class"
+private const val KEY_SELECTED_GROUP = "selected_exam_group"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // STEP 1: Configure App Check before any UI, ViewModels, or Firebase operations.
-        configureAppCheck(this, intent)
-
-        // STEP 2: Enable full edge-to-edge layout.
+        // STEP 1: Enable full edge-to-edge layout immediately.
         enableEdgeToEdge()
 
-        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val initialDark = prefs.getBoolean(KEY_DARK_THEME, false)
+        val launchIntent = intent
+        val appContext = applicationContext
 
-        // STEP 3: Render Compose portal UI gated behind Google Sign-In.
+        // STEP 2: Render first Compose frame immediately, then initialize Firebase App Check off the main thread
+        // before touching Auth/Firestore so SurfaceSyncGroup never times out on startup.
         setContent {
-            var darkTheme by remember { mutableStateOf(initialDark) }
-            BiekXiTheme(darkTheme = darkTheme) {
-                AppContent(
-                    darkTheme = darkTheme,
-                    onToggleTheme = {
-                        darkTheme = !darkTheme
-                        prefs.edit().putBoolean(KEY_DARK_THEME, darkTheme).apply()
-                    }
-                )
+            var darkTheme by remember { mutableStateOf(false) }
+            var initialClass by remember { mutableStateOf(AcademicClass.CLASS_11) }
+            var initialGroup by remember { mutableStateOf(ExamGroup.PRE_ENGINEERING) }
+            var firebaseReady by remember { mutableStateOf(false) }
+
+            LaunchedEffect(Unit) {
+                withFrameNanos { }
+                val (savedDark, savedClass, savedGroup) = withContext(Dispatchers.IO) {
+                    val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    val isDark = prefs.getBoolean(KEY_DARK_THEME, false)
+                    val ac = AcademicClass.fromRaw(prefs.getString(KEY_SELECTED_CLASS, null))
+                    val rawGroup = prefs.getString(KEY_SELECTED_GROUP, null)
+                    val grp = ExamGroup.entries.firstOrNull { it.name == rawGroup }
+                        ?: ExamGroup.groupsForClass(ac).first()
+                    configureAppCheck(appContext, launchIntent)
+                    Triple(isDark, ac, grp)
+                }
+                darkTheme = savedDark
+                initialClass = savedClass
+                initialGroup = savedGroup
+                firebaseReady = true
             }
+
+            BiekXiTheme(darkTheme = darkTheme) {
+                if (!firebaseReady) {
+                    StartupSurface()
+                } else {
+                    AppContent(
+                        darkTheme = darkTheme,
+                        initialClass = initialClass,
+                        initialGroup = initialGroup,
+                        onSelectionChanged = { ac, grp ->
+                            appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                                .edit()
+                                .putString(KEY_SELECTED_CLASS, ac.name)
+                                .putString(KEY_SELECTED_GROUP, grp.name)
+                                .apply()
+                        },
+                        onToggleTheme = {
+                            val next = !darkTheme
+                            darkTheme = next
+                            appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                                .edit()
+                                .putBoolean(KEY_DARK_THEME, next)
+                                .apply()
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StartupSurface() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(64.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            BiekTheme.accents.primaryIndigo,
+                            BiekTheme.accents.kitabEnd
+                        )
+                    )
+                )
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.School,
+                contentDescription = "Loading BIEK Karachi Class 11 Portal",
+                tint = Color.White,
+                modifier = Modifier.size(34.dp)
+            )
         }
     }
 }
@@ -130,8 +210,12 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AppContent(
     darkTheme: Boolean,
+    initialClass: AcademicClass,
+    initialGroup: ExamGroup,
+    onSelectionChanged: (AcademicClass, ExamGroup) -> Unit,
     onToggleTheme: () -> Unit
 ) {
+    val context = LocalContext.current
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
 
     DisposableEffect(Unit) {
@@ -147,29 +231,40 @@ private fun AppContent(
         AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
     } else {
         key(user.uid) {
-            val biekViewModel: BiekViewModel = viewModel(
-                key = user.uid,
-                factory = viewModelFactory {
-                    initializer {
-                        val app = checkNotNull(this[APPLICATION_KEY]) {
-                            "APPLICATION_KEY missing from CreationExtras"
-                        }
-                        val databaseId = app.getString(R.string.firestore_database_id)
-                        val db = FirebaseFirestore.getInstance(databaseId)
-                        BiekViewModel(
-                            repository = BiekRepository(db),
-                            aiService = BiekAiService(),
-                            currentUserId = user.uid,
-                            initialDisplayName = user.displayName ?: "Student"
-                        )
-                    }
+            val firestore by produceState<FirebaseFirestore?>(initialValue = null, user.uid) {
+                withFrameNanos { }
+                val databaseId = context.getString(R.string.firestore_database_id)
+                value = withContext(Dispatchers.IO) {
+                    FirebaseFirestore.getInstance(databaseId)
                 }
-            )
-            MainPortalShell(
-                viewModel = biekViewModel,
-                darkTheme = darkTheme,
-                onToggleTheme = onToggleTheme
-            )
+            }
+
+            val db = firestore
+            if (db == null) {
+                StartupSurface()
+            } else {
+                val biekViewModel: BiekViewModel = viewModel(
+                    key = user.uid,
+                    factory = viewModelFactory {
+                        initializer {
+                            BiekViewModel(
+                                repository = BiekRepository(db),
+                                aiService = BiekAiService(),
+                                currentUserId = user.uid,
+                                initialDisplayName = user.displayName ?: "Student",
+                                initialClass = initialClass,
+                                initialGroup = initialGroup,
+                                onSelectionChanged = onSelectionChanged
+                            )
+                        }
+                    }
+                )
+                MainPortalShell(
+                    viewModel = biekViewModel,
+                    darkTheme = darkTheme,
+                    onToggleTheme = onToggleTheme
+                )
+            }
         }
     }
 }
@@ -192,7 +287,8 @@ private fun MainPortalShell(
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val profileState by viewModel.profileState.collectAsStateWithLifecycle()
     val profile = (profileState as? DataUiState.Success)?.data
-    val activeGroup = profile?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
+    val activeClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val activeGroup by viewModel.selectedGroup.collectAsStateWithLifecycle()
     val examTargetMillis = profile?.examTargetDateMillis ?: ExamDefaults.defaultExamDateMillis2027()
 
     var showDatePicker by remember { mutableStateOf(false) }
@@ -200,7 +296,10 @@ private fun MainPortalShell(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val density = LocalDensity.current
+    val wideThresholdPx = remember(density) { with(density) { 600.dp.roundToPx() } }
+    var rootWidthPx by remember { mutableIntStateOf(0) }
+    val isWide = rootWidthPx >= wideThresholdPx
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { msg ->
@@ -213,12 +312,14 @@ private fun MainPortalShell(
     }
 
     val handleSignOut: () -> Unit = {
-        signOut(credentialManager = credentialManager, scope = scope)
+        signOut(credentialManager = CredentialManager.create(context), scope = scope)
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isWide = maxWidth >= 600.dp
-
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onSizeChanged { size -> rootWidthPx = size.width }
+    ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
@@ -226,10 +327,17 @@ private fun MainPortalShell(
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
                 if (!isWide) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp
-                    ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(BiekTheme.accents.hudBorderSubtle)
+                        )
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 0.dp
+                        ) {
                         portalPrimaryTabs.forEach { tab ->
                             val selected = selectedTab == tab
                             NavigationBarItem(
@@ -258,6 +366,7 @@ private fun MainPortalShell(
                                 modifier = Modifier.testTag("nav_${tab.route}")
                             )
                         }
+                        }
                     }
                 }
             }
@@ -268,10 +377,12 @@ private fun MainPortalShell(
                     .padding(innerPadding)
             ) {
                 PortalHeaderBar(
+                    activeClass = activeClass,
                     activeGroup = activeGroup,
                     examTargetMillis = examTargetMillis,
                     darkTheme = darkTheme,
                     isAiActive = selectedTab == AppTab.AI_KITAB,
+                    onSelectClass = { viewModel.selectClass(it) },
                     onSelectGroup = { viewModel.updateExamGroup(it) },
                     onEditDate = { showDatePicker = true },
                     onToggleTheme = onToggleTheme,

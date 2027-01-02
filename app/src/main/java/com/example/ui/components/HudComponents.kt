@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +46,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.minimumInteractiveComponentSize
 import com.example.R
+import com.example.model.AcademicClass
 import com.example.model.ExamGroup
 import com.example.ui.theme.BiekTheme
 import java.text.SimpleDateFormat
@@ -54,10 +57,12 @@ import java.util.Locale
 
 @Composable
 fun PortalHeaderBar(
+    activeClass: AcademicClass,
     activeGroup: ExamGroup,
     examTargetMillis: Long,
     darkTheme: Boolean,
     isAiActive: Boolean,
+    onSelectClass: (AcademicClass) -> Unit,
     onSelectGroup: (ExamGroup) -> Unit,
     onEditDate: () -> Unit,
     onToggleTheme: () -> Unit,
@@ -65,9 +70,13 @@ fun PortalHeaderBar(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val daysRemaining = ((examTargetMillis - System.currentTimeMillis()) / (1000L * 60L * 60L * 24L))
-        .coerceAtLeast(0L)
-    val dateLabel = SimpleDateFormat("dd-MMM-yyyy", Locale.US).format(Date(examTargetMillis))
+    val daysRemaining = remember(examTargetMillis) {
+        ((examTargetMillis - System.currentTimeMillis()) / (1000L * 60L * 60L * 24L))
+            .coerceAtLeast(0L)
+    }
+    val dateLabel = remember(examTargetMillis) {
+        SimpleDateFormat("dd-MMM-yyyy", Locale.US).format(Date(examTargetMillis))
+    }
 
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -112,7 +121,7 @@ fun PortalHeaderBar(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "BIEK Karachi Class 11 (HSC-I)",
+                            text = activeClass.fullTitle,
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -243,11 +252,62 @@ fun PortalHeaderBar(
                 }
             }
 
-            // Row 3: GROUP selector pills matching screenshot
+            // Row 3: CLASS selector pills (Class 9, 10, 11, 12)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 10.dp),
+                    .padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "CLASS:",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = BiekTheme.accents.textMuted,
+                    modifier = Modifier.padding(start = 16.dp, end = 6.dp)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(end = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(AcademicClass.entries, key = { it.name }) { academicClass ->
+                        val selected = academicClass == activeClass
+                        Box(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(CircleShape)
+                                .clickable { onSelectClass(academicClass) }
+                                .testTag("class_chip_${academicClass.number}"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Surface(
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                shape = CircleShape,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) MaterialTheme.colorScheme.primary else BiekTheme.accents.hudBorder
+                                )
+                            ) {
+                                Text(
+                                    text = "${academicClass.label} (${academicClass.partLabel})",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                    ),
+                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Row 4: GROUP selector pills filtered for active SSC / HSC class
+            val availableGroups = remember(activeClass) { ExamGroup.groupsForClass(activeClass) }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
@@ -260,29 +320,34 @@ fun PortalHeaderBar(
                     contentPadding = PaddingValues(end = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    items(ExamGroup.entries, key = { it.name }) { group ->
+                    items(availableGroups, key = { it.name }) { group ->
                         val selected = group == activeGroup
-                        Surface(
-                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                            shape = CircleShape,
-                            border = BorderStroke(
-                                1.dp,
-                                if (selected) MaterialTheme.colorScheme.primary else BiekTheme.accents.hudBorder
-                            ),
+                        Box(
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .clip(CircleShape)
                                 .clickable { onSelectGroup(group) }
-                                .testTag("group_chip_${group.name.lowercase()}")
+                                .testTag("group_chip_${group.name.lowercase()}"),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = group.label,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                                ),
-                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                                maxLines = 1
-                            )
+                            Surface(
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                shape = CircleShape,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) MaterialTheme.colorScheme.primary else BiekTheme.accents.hudBorder
+                                )
+                            ) {
+                                Text(
+                                    text = group.label,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                    ),
+                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

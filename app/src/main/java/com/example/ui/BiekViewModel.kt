@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ai.BiekAiService
 import com.example.data.BiekRepository
 import com.example.data.SindhSyllabusCatalog
+import com.example.model.AcademicClass
 import com.example.model.AiPersona
 import com.example.model.ChapterProgress
 import com.example.model.ChapterStatus
@@ -62,7 +63,10 @@ class BiekViewModel(
     private val repository: BiekRepository,
     private val aiService: BiekAiService,
     val currentUserId: String,
-    private val initialDisplayName: String
+    private val initialDisplayName: String,
+    initialClass: AcademicClass = AcademicClass.CLASS_11,
+    initialGroup: ExamGroup = ExamGroup.PRE_ENGINEERING,
+    private val onSelectionChanged: (AcademicClass, ExamGroup) -> Unit = { _, _ -> }
 ) : ViewModel() {
 
     private fun <T> Flow<T>.toDataUiState(label: String): StateFlow<DataUiState<T>> =
@@ -114,11 +118,26 @@ class BiekViewModel(
     private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val events: SharedFlow<String> = _events.asSharedFlow()
 
+    // Active Academic Class (9-12) & Group (SSC / HSC)
+    private val safeInitialGroup: ExamGroup = if (initialClass in initialGroup.classes) {
+        initialGroup
+    } else {
+        ExamGroup.groupsForClass(initialClass).first()
+    }
+    private val _selectedClass = MutableStateFlow(initialClass)
+    val selectedClass: StateFlow<AcademicClass> = _selectedClass.asStateFlow()
+
+    private val _selectedGroup = MutableStateFlow(safeInitialGroup)
+    val selectedGroup: StateFlow<ExamGroup> = _selectedGroup.asStateFlow()
+
+    private val defaultSubjectId = SindhSyllabusCatalog.subjectsFor(initialClass, safeInitialGroup)
+        .firstOrNull()?.id ?: "physics"
+
     // AI Chat state (KITAB AI, JARVIS, FRIDAY)
     private val _activePersona = MutableStateFlow(AiPersona.KITAB)
     val activePersona: StateFlow<AiPersona> = _activePersona.asStateFlow()
 
-    private val _chatSubjectId = MutableStateFlow("physics")
+    private val _chatSubjectId = MutableStateFlow(defaultSubjectId)
     val chatSubjectId: StateFlow<String> = _chatSubjectId.asStateFlow()
 
     private val _chatChapterTitle = MutableStateFlow("")
@@ -157,7 +176,7 @@ class BiekViewModel(
     val planError: StateFlow<String?> = _planError.asStateFlow()
 
     // Quiz / OMR Arena state
-    private val _quizSubjectId = MutableStateFlow("physics")
+    private val _quizSubjectId = MutableStateFlow(defaultSubjectId)
     val quizSubjectId: StateFlow<String> = _quizSubjectId.asStateFlow()
 
     private val _quizChapterTitle = MutableStateFlow("All Chapters (Mixed)")
@@ -207,7 +226,7 @@ class BiekViewModel(
     private val _focusRunning = MutableStateFlow(false)
     val focusRunning: StateFlow<Boolean> = _focusRunning.asStateFlow()
 
-    private val _focusSubjectId = MutableStateFlow("physics")
+    private val _focusSubjectId = MutableStateFlow(defaultSubjectId)
     val focusSubjectId: StateFlow<String> = _focusSubjectId.asStateFlow()
 
     private val _focusSessionsToday = MutableStateFlow(0)
@@ -264,12 +283,58 @@ class BiekViewModel(
         startAiQuiz(questionCount = 5)
     }
 
+    private fun syncDefaultSubjects(academicClass: AcademicClass, group: ExamGroup) {
+        val validSubjects = SindhSyllabusCatalog.subjectsFor(academicClass, group)
+        val validIds = validSubjects.map { it.id }.toSet()
+        val fallbackId = validSubjects.firstOrNull()?.id ?: "physics"
+        if (_chatSubjectId.value !in validIds) {
+            _chatSubjectId.value = fallbackId
+            _chatChapterTitle.value = ""
+        }
+        if (_quizSubjectId.value !in validIds) {
+            _quizSubjectId.value = fallbackId
+            _quizChapterTitle.value = "All Chapters (Mixed)"
+        }
+        if (_focusSubjectId.value !in validIds) {
+            _focusSubjectId.value = fallbackId
+        }
+    }
+
+    // --- Class & Group Selection ---
+    fun selectClass(academicClass: AcademicClass) {
+        if (_selectedClass.value == academicClass) return
+        _selectedClass.value = academicClass
+        val currentGroup = _selectedGroup.value
+        val nextGroup = if (academicClass in currentGroup.classes) {
+            currentGroup
+        } else {
+            ExamGroup.groupsForClass(academicClass).first()
+        }
+        _selectedGroup.value = nextGroup
+        syncDefaultSubjects(academicClass, nextGroup)
+        onSelectionChanged(academicClass, nextGroup)
+        _events.tryEmit("Switched to ${academicClass.label} (${nextGroup.label})")
+        if (nextGroup.isHscGroup && nextGroup != currentGroup) {
+            viewModelScope.launch {
+                repository.updateProfilePreferences(currentUserId, examGroup = nextGroup)
+            }
+        }
+    }
+
     // --- Profile ---
     fun updateExamGroup(group: ExamGroup) {
-        viewModelScope.launch {
-            repository.updateProfilePreferences(currentUserId, examGroup = group)
-                .onSuccess { _events.tryEmit("Switched to ${group.label}") }
-                .onFailure { _events.tryEmit(it.localizedMessage ?: "Failed to update group") }
+        val currentClass = _selectedClass.value
+        _selectedGroup.value = group
+        syncDefaultSubjects(currentClass, group)
+        onSelectionChanged(currentClass, group)
+        if (group.isHscGroup) {
+            viewModelScope.launch {
+                repository.updateProfilePreferences(currentUserId, examGroup = group)
+                    .onSuccess { _events.tryEmit("Switched to ${currentClass.label} · ${group.label}") }
+                    .onFailure { _events.tryEmit(it.localizedMessage ?: "Failed to update group") }
+            }
+        } else {
+            _events.tryEmit("Switched to ${currentClass.label} · ${group.label}")
         }
     }
 
@@ -397,8 +462,9 @@ class BiekViewModel(
     fun generateAiStudyPlan() {
         if (_isGeneratingPlan.value) return
         val profile = (profileState.value as? DataUiState.Success)?.data
-        val group = profile?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-        val allowedSubjects = SindhSyllabusCatalog.subjectsForGroup(group)
+        val academicClass = _selectedClass.value
+        val group = _selectedGroup.value
+        val allowedSubjects = SindhSyllabusCatalog.subjectsFor(academicClass, group)
         val progressMap = ((chapterProgressState.value as? DataUiState.Success)?.data ?: emptyList())
             .associateBy { it.chapterId }
 
@@ -406,7 +472,7 @@ class BiekViewModel(
             .filter { (progressMap[it.id]?.progressPercent ?: 0L) < 70L }
             .take(10)
             .joinToString("; ") { "${SindhSyllabusCatalog.subjectById(it.subjectId).shortName} Ch.${it.number}: ${it.title}" }
-            .ifBlank { "Full Class XI high-yield revision across core chapters" }
+            .ifBlank { "Full ${academicClass.label} high-yield revision across core chapters" }
 
         val targetMillis = profile?.examTargetDateMillis ?: ExamDefaults.defaultExamDateMillis2027()
         val daysLeft = ((targetMillis - System.currentTimeMillis()) / (1000L * 60L * 60L * 24L)).coerceAtLeast(1L)
@@ -421,7 +487,8 @@ class BiekViewModel(
                     daysRemaining = daysLeft,
                     dailyMinutesBudget = budget,
                     allowedSubjectIds = allowedSubjects.map { it.id },
-                    weakChaptersSummary = weakChapters
+                    weakChaptersSummary = weakChapters,
+                    academicClass = academicClass
                 )
                 _generatedPlan.value = goals
             } catch (e: TimeoutCancellationException) {
@@ -543,6 +610,7 @@ class BiekViewModel(
                     userPrompt = trimmed,
                     subjectName = subjectName,
                     chapterTitle = chapterTitle.ifBlank { null },
+                    academicClass = _selectedClass.value,
                     onDelta = { partial -> _streamingReply.value = partial }
                 )
                 if (reply.isNotBlank()) {
@@ -629,15 +697,16 @@ class BiekViewModel(
             _fridayToolError.value = null
             _isRunningFridayTool.value = true
             try {
+                val activeClass = _selectedClass.value
                 val result = when (toolType) {
                     FridayToolType.FORMULAS -> FridayToolResult.Formulas(
-                        aiService.generateFormulaSheet(subjectInfo.name, chapterFocus)
+                        aiService.generateFormulaSheet(subjectInfo.name, chapterFocus, activeClass)
                     )
                     FridayToolType.NOTES -> FridayToolResult.Notes(
-                        aiService.generateStructuredNotes(subjectInfo.name, chapterFocus)
+                        aiService.generateStructuredNotes(subjectInfo.name, chapterFocus, activeClass)
                     )
                     FridayToolType.EXAM_TIPS -> FridayToolResult.Tips(
-                        aiService.generateExamTips(subjectInfo.name, chapterFocus)
+                        aiService.generateExamTips(subjectInfo.name, chapterFocus, activeClass)
                     )
                 }
                 _fridayToolResult.value = result
@@ -687,7 +756,7 @@ class BiekViewModel(
             _writingError.value = null
             _writingFeedback.value = null
             try {
-                val feedback = aiService.evaluateEnglishWriting(type, promptTitle, draft)
+                val feedback = aiService.evaluateEnglishWriting(type, promptTitle, draft, _selectedClass.value)
                 _writingFeedback.value = feedback
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Writing eval timed out", e)
@@ -793,7 +862,8 @@ class BiekViewModel(
                     chapterTitle = chapterTitle,
                     difficulty = difficulty,
                     questionCount = questionCount,
-                    persona = persona
+                    persona = persona,
+                    academicClass = _selectedClass.value
                 )
                 if (questions.isEmpty()) {
                     _quizError.value = "No MCQs were generated. Please try again."

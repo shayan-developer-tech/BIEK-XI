@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +56,7 @@ import com.example.firebase.attemptAutoSignIn
 import com.example.ui.components.ErrorBanner
 import com.example.ui.components.HudBadge
 import com.example.ui.theme.BiekTheme
+import kotlinx.coroutines.delay
 
 @Composable
 fun AuthScreen(
@@ -63,10 +65,12 @@ fun AuthScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
     var authError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
+        withFrameNanos { }
+        delay(200L)
+        val credentialManager = CredentialManager.create(context)
         attemptAutoSignIn(
             context = context,
             credentialManager = credentialManager,

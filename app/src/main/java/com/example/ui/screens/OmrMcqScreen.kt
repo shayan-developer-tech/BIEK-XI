@@ -62,7 +62,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SindhSyllabusCatalog
 import com.example.model.AiPersona
 import com.example.model.DataUiState
-import com.example.model.ExamGroup
 import com.example.model.QuizDifficulty
 import com.example.ui.BiekViewModel
 import com.example.ui.components.CenteredLoadingState
@@ -84,7 +83,7 @@ fun OmrMcqScreen(
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             SectionHeader(
                 title = "OMR & Section-A MCQs",
-                subtitle = "Practice official BIEK Karachi bubbles & AI-generated MCQs"
+                subtitle = "Practice official Karachi Board bubbles & AI-generated MCQs"
             )
             Spacer(modifier = Modifier.height(10.dp))
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -120,7 +119,8 @@ private fun AiMcqQuizContent(
     viewModel: BiekViewModel,
     modifier: Modifier = Modifier
 ) {
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val group by viewModel.selectedGroup.collectAsStateWithLifecycle()
     val attemptsState by viewModel.quizAttemptsState.collectAsStateWithLifecycle()
     val subjectId by viewModel.quizSubjectId.collectAsStateWithLifecycle()
     val chapterTitle by viewModel.quizChapterTitle.collectAsStateWithLifecycle()
@@ -133,8 +133,7 @@ private fun AiMcqQuizContent(
     val isGenerating by viewModel.isGeneratingQuiz.collectAsStateWithLifecycle()
     val quizError by viewModel.quizError.collectAsStateWithLifecycle()
 
-    val group = (profileState as? DataUiState.Success)?.data?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-    val subjects = remember(group) { SindhSyllabusCatalog.subjectsForGroup(group) }
+    val subjects = remember(selectedClass, group) { SindhSyllabusCatalog.subjectsFor(selectedClass, group) }
     val chapters = remember(subjectId) { SindhSyllabusCatalog.chaptersForSubject(subjectId) }
     val attempts = (attemptsState as? DataUiState.Success)?.data ?: emptyList()
 
@@ -150,7 +149,7 @@ private fun AiMcqQuizContent(
             item {
                 HudPanel(borderColor = accent) {
                     CenteredLoadingState(
-                        message = "${persona.displayName} is crafting $questionCount STBB Class XI MCQs..."
+                        message = "${persona.displayName} is crafting $questionCount STBB ${selectedClass.label} MCQs..."
                     )
                 }
             }
@@ -322,7 +321,9 @@ private fun AiMcqQuizContent(
                         .height(6.dp)
                         .clip(RoundedCornerShape(4.dp)),
                     color = accent,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {}
                 )
             }
 
@@ -536,9 +537,9 @@ private fun OmrBubbleSheetContent(
     viewModel: BiekViewModel,
     modifier: Modifier = Modifier
 ) {
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
-    val group = (profileState as? DataUiState.Success)?.data?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-    val subjects = remember(group) { SindhSyllabusCatalog.subjectsForGroup(group) }
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val group by viewModel.selectedGroup.collectAsStateWithLifecycle()
+    val subjects = remember(selectedClass, group) { SindhSyllabusCatalog.subjectsFor(selectedClass, group) }
     var selectedSubjectId by remember(subjects) { mutableStateOf(subjects.firstOrNull()?.id ?: "physics") }
     if (subjects.none { it.id == selectedSubjectId }) {
         selectedSubjectId = subjects.firstOrNull()?.id ?: "physics"

@@ -68,7 +68,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.SindhSyllabusCatalog
 import com.example.model.DataUiState
-import com.example.model.ExamGroup
 import com.example.model.GoalPriority
 import com.example.reminders.QuizReminderScheduler
 import com.example.ui.BiekViewModel
@@ -85,15 +84,15 @@ fun PlannerScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val group by viewModel.selectedGroup.collectAsStateWithLifecycle()
     val goalsState by viewModel.studyGoalsState.collectAsStateWithLifecycle()
     val remindersState by viewModel.remindersState.collectAsStateWithLifecycle()
     val generatedPlan by viewModel.generatedPlan.collectAsStateWithLifecycle()
     val isGeneratingPlan by viewModel.isGeneratingPlan.collectAsStateWithLifecycle()
     val planError by viewModel.planError.collectAsStateWithLifecycle()
 
-    val group = (profileState as? DataUiState.Success)?.data?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-    val subjects = remember(group) { SindhSyllabusCatalog.subjectsForGroup(group) }
+    val subjects = remember(selectedClass, group) { SindhSyllabusCatalog.subjectsFor(selectedClass, group) }
     val goals = (goalsState as? DataUiState.Success)?.data ?: emptyList()
     val reminders = (remindersState as? DataUiState.Success)?.data ?: emptyList()
 
@@ -195,7 +194,7 @@ fun PlannerScreen(
                     item {
                         HudPanel(borderColor = BiekTheme.accents.friday) {
                             Text(
-                                text = "FRIDAY'S PROPOSED BIEK PLAN",
+                                text = "FRIDAY'S PROPOSED ${selectedClass.boardName} ${selectedClass.label.uppercase()} PLAN",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = BiekTheme.accents.friday
                             )
@@ -352,7 +351,7 @@ fun PlannerScreen(
                                 } else {
                                     val sent = QuizReminderScheduler.sendTestNotification(
                                         context,
-                                        "BIEK XI Practice Quiz Drill",
+                                        "${selectedClass.boardName} ${selectedClass.label} Practice Quiz Drill",
                                         subjects.firstOrNull()?.name ?: "Physics"
                                     )
                                     permissionNotice = if (sent) {

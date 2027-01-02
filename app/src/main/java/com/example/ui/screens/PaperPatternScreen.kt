@@ -44,8 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.SindhSyllabusCatalog
 import com.example.model.AiPersona
-import com.example.model.DataUiState
-import com.example.model.ExamGroup
 import com.example.ui.BiekViewModel
 import com.example.ui.components.HudBadge
 import com.example.ui.components.HudPanel
@@ -57,9 +55,9 @@ fun PaperPatternScreen(
     viewModel: BiekViewModel,
     modifier: Modifier = Modifier
 ) {
-    val profileState by viewModel.profileState.collectAsStateWithLifecycle()
-    val group = (profileState as? DataUiState.Success)?.data?.groupEnum() ?: ExamGroup.PRE_ENGINEERING
-    val subjects = remember(group) { SindhSyllabusCatalog.subjectsForGroup(group) }
+    val selectedClass by viewModel.selectedClass.collectAsStateWithLifecycle()
+    val group by viewModel.selectedGroup.collectAsStateWithLifecycle()
+    val subjects = remember(selectedClass, group) { SindhSyllabusCatalog.subjectsFor(selectedClass, group) }
 
     var selectedSubjectId by remember(subjects) { mutableStateOf(subjects.firstOrNull()?.id ?: "physics") }
     if (subjects.none { it.id == selectedSubjectId }) {
@@ -75,8 +73,8 @@ fun PaperPatternScreen(
     ) {
         item {
             SectionHeader(
-                title = "BIEK 2027 Paper Pattern",
-                subtitle = "${group.label} · Official HSC Part-I (Class 11) Marking Scheme"
+                title = "${selectedClass.boardName} 2027 Paper Pattern",
+                subtitle = "${group.label} · Official ${selectedClass.partLabel} (${selectedClass.label}) Marking Scheme"
             )
         }
 
@@ -183,7 +181,9 @@ fun PaperPatternScreen(
                             .height(6.dp)
                             .clip(RoundedCornerShape(4.dp)),
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {}
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
@@ -252,7 +252,7 @@ fun PaperPatternScreen(
                         persona = AiPersona.KITAB,
                         subjectId = subject.id,
                         chapterTitle = "Full Paper Pattern",
-                        prompt = "Create a high-scoring 2027 guess-paper blueprint and 3-hour time strategy for BIEK Karachi Class XI ${subject.name} (${subject.paperPattern})."
+                        prompt = "Create a high-scoring 2027 guess-paper blueprint and 3-hour time strategy for ${selectedClass.fullTitle} ${subject.name} (${subject.paperPattern})."
                     )
                 },
                 colors = ButtonDefaults.buttonColors(
